@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💻 Smart Computer Quiz</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #dcd6f7, #8a56ac);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.container {
+  width: 95%;
+  max-width: 600px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+  padding: 15px;
+}
+header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 1.6em;
+  margin: 5px;
+  color: #4b0082;
+}
+.subtitle {
+  font-size: 0.9em;
+  color: #7c43bd;
+}
+.level-selector {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.level-btn {
+  background: linear-gradient(45deg, #a66bff, #7b2cbf);
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 15px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+.level-btn:hover,
+.level-btn.active {
+  background: linear-gradient(45deg, #ff79c6, #bd2c79);
+}
+.progress {
+  text-align: center;
+  font-size: 0.9em;
+  margin: 5px 0;
+}
+.quiz {
+  background: #faf5ff;
+  border-radius: 10px;
+  padding: 10px;
+}
+.question {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #4b0082;
+}
+.options {
+  display: grid;
+  gap: 8px;
+}
+.option {
+  border: 2px solid #a66bff;
+  border-radius: 10px;
+  padding: 6px;
+  cursor: pointer;
+  background: #fff;
+  transition: 0.3s;
+}
+.option:hover {
+  background: #f3e8ff;
+}
+.option.correct {
+  background: #d4edda;
+  border-color: #28a745;
+}
+.option.incorrect {
+  background: #f8d7da;
+  border-color: #dc3545;
+}
+.feedback {
+  text-align: center;
+  font-weight: bold;
+  margin: 8px 0;
+  display: none;
+}
+.feedback.show {
+  display: block;
+}
+.feedback.correct {
+  color: #155724;
+}
+.feedback.incorrect {
+  color: #721c24;
+}
+.next-btn {
+  display: none;
+  margin: 10px auto;
+  background: #7b2cbf;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.next-btn.show {
+  display: block;
+}
+.completion {
+  text-align: center;
+  display: none;
+}
+.completion.show {
+  display: block;
+}
+.restart-btn {
+  background: #a66bff;
+  color: #fff;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 15px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💻 Smart Computer Quiz</h1>
+    <p class="subtitle">Choose your level and test your computer knowledge!</p>
+    <div class="progress" id="progress">Score: 0/0 ⚡</div>
+  </header>
+
+  <div class="level-selector">
+    <button class="level-btn active" data-level="easy">🟢 Easy</button>
+    <button class="level-btn" data-level="medium">🟡 Medium</button>
+    <button class="level-btn" data-level="hard">🔴 Hard</button>
+  </div>
+
+  <div class="quiz" id="quiz">
+    <div class="question" id="question">Select a level to begin!</div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Next ➡</button>
+  </div>
+
+  <div class="completion" id="completion">
+    <h2>🎉 Great Job!</h2>
+    <p id="finalScore"></p>
+    <button class="restart-btn" onclick="restart()">Play Again 🔄</button>
+  </div>
+</div>
+
+<script>
+const questions = {
+  easy: [
+    { q:"What does CPU stand for?", o:["Central Process Unit","Central Processing Unit","Computer Personal Unit","Control Process Unit"], a:1 },
+    { q:"Which device is used to input data?", o:["Printer","Monitor","Keyboard","Speaker"], a:2 },
+    { q:"Binary system uses how many digits?", o:["2","4","8","10"], a:0 },
+    { q:"What does RAM stand for?", o:["Read Access Memory","Random Access Memory","Run All Memory","Read Around Memory"], a:1 },
+    { q:"Which is an output device?", o:["Mouse","Monitor","Keyboard","Scanner"], a:1 },
+    { q:"Which key is used to delete text?", o:["Ctrl","Del","Alt","Tab"], a:1 },
+    { q:"Microsoft Word is a type of?", o:["Database","Spreadsheet","Word Processor","Compiler"], a:2 },
+    { q:"1 byte = ?", o:["4 bits","8 bits","16 bits","32 bits"], a:1 },
+    { q:"Which one is not an input device?", o:["Keyboard","Mouse","Printer","Microphone"], a:2 },
+    { q:"Which company developed Windows OS?", o:["Apple","IBM","Microsoft","Google"], a:2 },
+    { q:"The brain of the computer is?", o:["RAM","CPU","Monitor","Mouse"], a:1 },
+    { q:"Which storage is temporary?", o:["RAM","Hard Disk","CD","SSD"], a:0 },
+    { q:"Mouse is a?", o:["Processing device","Storage device","Input device","Output device"], a:2 },
+    { q:"Which one is an example of hardware?", o:["MS Word","Google Chrome","Keyboard","Linux"], a:2 },
+    { q:"Which symbol is used for multiplication in programming?", o:["*","+","/","-"], a:0 },
+    { q:"What is the shortcut for copy?", o:["Ctrl+V","Ctrl+X","Ctrl+C","Ctrl+Z"], a:2 },
+    { q:"Which unit measures processing speed?", o:["GHz","MB","Pixel","Meter"], a:0 },
+    { q:"Monitor displays output as?", o:["Soft copy","Hard copy","Printed copy","Audio"], a:0 },
+    { q:"What is GUI?", o:["Graphical User Interface","General Utility Input","Guided User Internet","Graphical Uniform Input"], a:0 },
+    { q:"Which device connects computer to internet?", o:["Router","Printer","Speaker","Projector"], a:0 }
+  ],
+  medium: [
+    { q:"Who is known as the father of computer?", o:["Charles Babbage","Bill Gates","Alan Turing","Steve Jobs"], a:0 },
+    { q:"Which part holds programs temporarily?", o:["RAM","ROM","Hard Disk","CPU"], a:0 },
+    { q:"Which software manages hardware?", o:["Application software","System software","Utility software","Driver"], a:1 },
+    { q:"Which of these is not an OS?", o:["Windows","Linux","Photoshop","MacOS"], a:2 },
+    { q:"Which language does computer understand?", o:["C++","Assembly","Binary","English"], a:2 },
+    { q:"What is the function of ALU?", o:["Memory storage","Logical & arithmetic operations","Input control","Output display"], a:1 },
+    { q:"1 kilobyte = ?", o:["100 bytes","512 bytes","1024 bytes","1000 bytes"], a:2 },
+    { q:"Which shortcut cuts selected text?", o:["Ctrl+C","Ctrl+V","Ctrl+X","Ctrl+Z"], a:2 },
+    { q:"URL stands for?", o:["Universal Resource Locator","Uniform Resource Locator","Unique Record Locator","Universal Record Link"], a:1 },
+    { q:"Which is not a search engine?", o:["Google","Yahoo","Bing","Facebook"], a:3 },
+    { q:"What does HTML stand for?", o:["HyperText Markup Language","HighText Machine Language","Hyperlink Text Management Language","Hyper Tool Markup Logic"], a:0 },
+    { q:"Which part of CPU controls all operations?", o:["ALU","CU","MU","RAM"], a:1 },
+    { q:"Which memory is non-volatile?", o:["RAM","ROM","Cache","Register"], a:1 },
+    { q:"Which key combination opens Task Manager?", o:["Ctrl+Shift+Esc","Ctrl+Alt+Del","Ctrl+Alt+Shift","Alt+Tab"], a:1 },
+    { q:"The first mechanical computer was?", o:["ENIAC","Abacus","Difference Engine","Colossus"], a:2 },
+    { q:"LAN stands for?", o:["Local Area Network","Large Area Network","Line Access Network","Local Access Node"], a:0 },
+    { q:"Which of these is open-source OS?", o:["Windows","Linux","MacOS","iOS"], a:1 },
+    { q:"Which command is used to copy files in DOS?", o:["COPY","MOVE","PASTE","RENAME"], a:0 },
+    { q:"Which component stores BIOS?", o:["ROM","RAM","Cache","CPU"], a:0 },
+    { q:"Which of the following is not hardware?", o:["Printer","Monitor","Mouse","WordPad"], a:3 }
+  ],
+  hard: [
+    { q:"What is the base of hexadecimal number system?", o:["2","8","10","16"], a:3 },
+    { q:"Which protocol is used to send email?", o:["HTTP","SMTP","FTP","SNMP"], a:1 },
+    { q:"Which memory is fastest?", o:["Cache","RAM","ROM","Hard Disk"], a:0 },
+    { q:"Which logic gate has output 1 only if inputs differ?", o:["AND","OR","XOR","NAND"], a:2 },
+    { q:"Which generation used integrated circuits?", o:["1st","2nd","3rd","4th"], a:2 },
+    { q:"Compiler converts?", o:["Low to high language","High to machine language","Binary to hex","Program to flowchart"], a:1 },
+    { q:"ASCII stands for?", o:["American Standard Code for Information Interchange","Advanced System Code Interface Instruction","Applied Standard Character Internet Index","None"], a:0 },
+    { q:"Machine language is written in?", o:["English","Binary","Assembly","C++"], a:1 },
+    { q:"Which storage has the highest capacity?", o:["CD","DVD","Hard Disk","Floppy"], a:2 },
+    { q:"Which device performs arithmetic operations?", o:["ALU","CU","RAM","ROM"], a:0 },
+    { q:"Which of the following is not a programming language?", o:["Python","C","Excel","Java"], a:2 },
+    { q:"Which is a volatile memory?", o:["ROM","Cache","RAM","Hard Disk"], a:2 },
+    { q:"Firewall is used for?", o:["Virus protection","Network security","Speed up computer","Formatting disk"], a:1 },
+    { q:"What does BIOS stand for?", o:["Basic Input Output System","Binary Integrated Operating System","Basic Internet Operation Setup","Bus Input Output Setup"], a:0 },
+    { q:"SSD stands for?", o:["Solid State Drive","Static Storage Disk","Super Speed Disk","Small Storage Drive"], a:0 },
+    { q:"Which part of computer performs calculations?", o:["CU","Monitor","ALU","RAM"], a:2 },
+    { q:"Which is not a web browser?", o:["Chrome","Firefox","Linux","Edge"], a:2 },
+    { q:"Which port is used for Internet?", o:["USB","Ethernet","HDMI","VGA"], a:1 },
+    { q:"What is the full form of HTTP?", o:["Hyper Transfer Text Protocol","Hyper Text Transfer Protocol","Hyperlink Text Transfer Protocol","Hyper Tool Transfer Protocol"], a:1 },
+    { q:"Which type of network covers the largest area?", o:["LAN","MAN","WAN","PAN"], a:2 }
+  ]
+};
+
+let currentLevel = "easy", index = 0, score = 0, correct = 0, wrong = 0;
+
+function updateProgress() {
+  const total = questions[currentLevel].length;
+  const emoji = score / total >= 0.8 ? "🌟" : score / total >= 0.4 ? "✨" : "⚡";
+  document.getElementById("progress").textContent = `Score: ${score}/${total} ${emoji}`;
+}
+
+function loadQuestion() {
+  const q = questions[currentLevel][index];
+  document.getElementById("question").textContent = q.q;
+  const opts = document.getElementById("options");
+  opts.innerHTML = "";
+  q.o.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.textContent = opt;
+    div.onclick = () => selectOption(i);
+    opts.appendChild(div);
+  });
+  document.getElementById("feedback").style.display = "none";
+  document.getElementById("nextBtn").classList.remove("show");
+}
+
+function selectOption(i) {
+  const q = questions[currentLevel][index];
+  const opts = document.querySelectorAll(".option");
+  opts.forEach((o, idx) => {
+    o.style.pointerEvents = "none";
+    if (idx === q.a) o.classList.add("correct");
+    else if (idx === i) o.classList.add("incorrect");
+  });
+  const fb = document.getElementById("feedback");
+  if (i === q.a) {
+    score++; correct++;
+    fb.textContent = "✅ Correct!";
+    fb.className = "feedback correct show";
+  } else {
+    wrong++;
+    fb.textContent = `❌ Wrong! Correct: ${q.o[q.a]}`;
+    fb.className = "feedback incorrect show";
+  }
+  updateProgress();
+  document.getElementById("nextBtn").classList.add("show");
+}
+
+document.getElementById("nextBtn").onclick = () => {
+  index++;
+  if (index >= questions[currentLevel].length) showResult();
+  else loadQuestion();
+};
+
+function showResult() {
+  document.getElementById("quiz").style.display = "none";
+  const c = document.getElementById("completion");
+  c.classList.add("show");
+  const total = questions[currentLevel].length;
+  const percent = ((score / total) * 100).toFixed(1);
+  c.querySelector("#finalScore").innerHTML = `
+    <p><strong>Total Questions:</strong> ${total}</p>
+    <p>✅ <strong>Correct:</strong> ${correct}</p>
+    <p>❌ <strong>Wrong:</strong> ${wrong}</p>
+    <p>🏁 <strong>Final Score:</strong> ${score}/${total} (${percent}%)</p>
+  `;
+}
+
+function restart() {
+  document.getElementById("completion").classList.remove("show");
+  document.getElementById("quiz").style.display = "block";
+  index = 0; score = 0; correct = 0; wrong = 0;
+  updateProgress(); loadQuestion();
+}
+
+document.querySelectorAll(".level-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentLevel = btn.dataset.level;
+    index = 0; score = 0; correct = 0; wrong = 0;
+    updateProgress(); loadQuestion();
+  };
+});
+
+updateProgress();
+loadQuestion();
+</script>
+</body>
+</html>
